@@ -1,7 +1,7 @@
 import csv
 import os
 from datetime import datetime
-from flask import Flask, render_code_template, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
 EXPENSE_FILE = "expenses.csv"

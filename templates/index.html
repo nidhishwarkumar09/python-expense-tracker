@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Expense Tracker</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel-dark: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      background: linear-gradient(to right, #818cf8, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .total-badge {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      color: #a5b4fc;
+    }
+
+    /* Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .dashboard-grid {
+        grid-template-columns: 350px 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      width: 100%;
+      background-color: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.5rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.15s ease-in-out;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      background-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      text-align: center;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: background-color 0.15s ease-in-out, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Expenses List Table */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border);
+      font-weight: 600;
+    }
+
+    td {
+      padding: 1rem;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 0.25rem;
+      text-transform: uppercase;
+    }
+
+    .badge-food { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+    .badge-travel { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+    .badge-education { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+    .badge-entertainment { background: rgba(236, 72, 153, 0.15); color: #ec4899; }
+    .badge-others { background: rgba(107, 114, 128, 0.15); color: #9ca3af; }
+
+    .delete-link {
+      color: var(--danger);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: opacity 0.15s;
+    }
+
+    .delete-link:hover {
+      opacity: 0.8;
+      text-decoration: underline;
+    }
+
+    /* Summaries */
+    .summary-list {
+      list-style: none;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background-color: #0f172a;
+      border-radius: 9999px;
+      margin-top: 0.5rem;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 9999px;
+    }
+
+    .empty-state {
+      padding: 3rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Personal Expense Tracker 💳</h1>
+      <div class="total-badge">
+        Total Spent: {{ "%.2f"|format(total) }}
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- Left Panel: Form & Summaries -->
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        
+        <!-- Add Expense Card -->
+        <div class="card">
+          <h2 class="card-title">Add New Expense</h2>
+          <form action="/add" method="POST">
+            <div class="form-group">
+              <label for="date">Date</label>
+              <input type="date" name="date" id="date" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="category">Category</label>
+              <select name="category" id="category" class="form-control" required>
+                {% for category in categories %}
+                  <option value="{{ category }}">{{ category }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="amount">Amount</label>
+              <input type="number" step="0.01" name="amount" id="amount" class="form-control" placeholder="0.00" required>
+            </div>
+
+            <div class="form-group">
+              <label for="description">Description</label>
+              <input type="text" name="description" id="description" class="form-control" placeholder="e.g. Books, lunch" required>
+            </div>
+
+            <button type="submit" class="btn">Add Expense</button>
+          </form>
+        </div>
+
+        <!-- Category Summary Card -->
+        <div class="card">
+          <h2 class="card-title">Category Breakdown</h2>
+          <ul class="summary-list">
+            {% for cat, cat_total in category_totals.items() %}
+              {% if cat_total > 0 %}
+                <li class="summary-item" style="flex-direction: column; align-items: stretch;">
+                  <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                    <span>{{ cat }}</span>
+                    <span style="font-weight: 600;">{{ "%.2f"|format(cat_total) }}</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: {{ (cat_total / total * 100) if total > 0 else 0 }}%; background-color: 
+                      {% if cat == 'Food' %}#f59e0b
+                      {% elif cat == 'Travel' %}#3b82f6
+                      {% elif cat == 'Education' %}#a855f7
+                      {% elif cat == 'Entertainment' %}#ec4899
+                      {% else %}#9ca3af
+                      {% endif %};">
+                    </div>
+                  </div>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+
+        <!-- Monthly Summary Card -->
+        <div class="card">
+          <h2 class="card-title">Monthly Breakdown</h2>
+          <ul class="summary-list">
+            {% for month, month_total in monthly_totals.items() %}
+              <li class="summary-item">
+                <span>{{ month }}</span>
+                <span style="font-weight: 600;">{{ "%.2f"|format(month_total) }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Right Panel: Expenses Table -->
+      <div class="card">
+        <h2 class="card-title">All Expenses Log</h2>
+        
+        {% if expenses %}
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Amount</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for expense in expenses %}
+                  <tr>
+                    <td>{{ expense.date }}</td>
+                    <td>
+                      <span class="badge badge-{{ expense.category|lower }}">{{ expense.category }}</span>
+                    </td>
+                    <td>{{ expense.description }}</td>
+                    <td style="font-weight: 600;">{{ "%.2f"|format(expense.amount) }}</td>
+                    <td>
+                      <a href="/delete/{{ expense.id }}" class="delete-link" onclick="return confirm('Are you sure you want to delete this expense?')">Delete</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <p>No expenses recorded yet. Use the form to add your first expense!</p>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Pre-populate date picker with today's date
+    document.getElementById('date').valueAsDate = new Date();
+  </script>
+</body>
+</html>
